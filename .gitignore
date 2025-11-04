@@ -1,0 +1,23 @@
+# Build artifacts
+*.o
+*.hex
+*.bin
+*.uf2
+*.elf
+.build/
+
+# Editor files
+*.swp
+*.swo
+*~
+.*.swp
+.DS_Store
+
+# IDE files
+.vscode/
+.idea/
+*.code-workspace
+
+# Backup files
+*.bak
+*.orig
