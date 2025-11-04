@@ -48,4 +48,8 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
     #define RGBLIGHT_VAL_STEP 17
 #endif
 
-#define OLED_FONT_H "keyboards/crkbd/lib/glcdfont.c"
+// Use default QMK OLED font
+// #define OLED_FONT_H "keyboards/crkbd/lib/glcdfont.c"
+
+// Enable WPM sync across split keyboard halves
+#define SPLIT_WPM_ENABLE

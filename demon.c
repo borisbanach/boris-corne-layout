@@ -17,15 +17,6 @@
 
 #include "animation-utils.c"
 
-#ifdef OLED_DRIVER_ENABLE
-oled_rotation_t oled_init_user(oled_rotation_t rotation) {
-  if (!is_master) {
-    return OLED_ROTATION_180;
-  }
-  return rotation;
-}
-#endif
-
 static void oled_render_anim(void) {
 
 // 'big_demon_idle_anim_f0', 32x36px

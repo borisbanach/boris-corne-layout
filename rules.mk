@@ -1,8 +1,9 @@
-MOUSEKEY_ENABLE = yes    # Mouse keys
-RGBLIGHT_ENABLE = yes    # Enable WS2812 RGB underlight.
+MOUSEKEY_ENABLE = no     # Mouse keys (disabled to save space)
+RGBLIGHT_ENABLE = no     # RGB underlight (disabled to save space for animation)
 OLED_ENABLE     = yes
 OLED_DRIVER     = ssd1306
+WPM_ENABLE      = yes    # Enable WPM tracking for animations
+TRI_LAYER_ENABLE = yes   # Enable tri-layer for Layer 3 activation
 LTO_ENABLE      = yes
-
-LTO_ENABLE = yes
-OLED_DRIVER_ENABLE = yes	# Enable OLEDs
+CONSOLE_ENABLE = no      # Console for debug
+COMMAND_ENABLE = no      # Commands for debug and configuration

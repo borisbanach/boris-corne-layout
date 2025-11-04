@@ -48,7 +48,7 @@ static void oled_render_anim_frame(const char **fast_frames, const char **slow_f
   const uint8_t speed = get_current_wpm();
 
 
-  if (timer_elapsed32(anim_timer) > ANIM_FRAME_TIME && speed > 0) {
+  if (timer_elapsed32(anim_timer) > ANIM_FRAME_TIME) {
     oled_set_cursor(0, 0);
     anim_timer = timer_read32();
 

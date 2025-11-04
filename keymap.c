@@ -19,34 +19,20 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 #include QMK_KEYBOARD_H
 #include <stdio.h>
 
-
+// Custom keycodes for tmux panel navigation
+enum custom_keycodes {
+    TMUX_LEFT = SAFE_RANGE,
+    TMUX_DOWN,
+    TMUX_UP,
+    TMUX_RIGHT
+};
 
 /*
- * Put this somewhere at the beginning of the file --
- * Make sure you import only one of animations at a time
- * They all have same function exported, so it won't compile if you
- * include more than one at a time. You can also configure some options
- * before including the animation. Not all animations support them, but some do :P.
+ * Animation configuration
  */
 #define ANIM_INVERT false
 #define ANIM_RENDER_WPM true
 #define FAST_TYPE_WPM 45 //Switch to fast animation when over words per minute
-
-#ifdef OLED_DRIVER_ENABLE
-    #include "demon.c"
-#endif
-
-// -- Probably some other stuff and then --
-
-#ifdef OLED_DRIVER_ENABLE
-void oled_task_user(void) {
-    if (!is_keyboard_master()) {
-        oled_render_anim();
-    }
-}
-#endif
-
-
 
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
   [0] = LAYOUT_split_3x6_3(
@@ -91,9 +77,9 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
   //,-----------------------------------------------------.                    ,-----------------------------------------------------.
       QK_BOOT, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,                    XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
   //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
-      RGB_TOG, RGB_HUI, RGB_SAI, RGB_VAI, XXXXXXX, XXXXXXX,                      XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, KC_ENT,
+      XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,                  TMUX_LEFT, TMUX_DOWN, TMUX_UP, TMUX_RIGHT, XXXXXXX, KC_ENT,
   //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
-      RGB_MOD, RGB_HUD, RGB_SAD, RGB_VAD, XXXXXXX, XXXXXXX,                      XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, KC_RSFT,
+      XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,                      XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, KC_RSFT,
   //|--------+--------+--------+--------+--------+--------+--------|  |--------+--------+--------+--------+--------+--------+--------|
                                           KC_LGUI, _______,  KC_SPC,     KC_ENT, _______, KC_RALT
                                       //`--------------------------'  `--------------------------'
@@ -102,6 +88,9 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 
 #ifdef OLED_ENABLE
 
+// Include demon animation
+#include "demon.c"
+
 oled_rotation_t oled_init_user(oled_rotation_t rotation) {
   if (!is_keyboard_master()) {
     return OLED_ROTATION_180;  // flips the display 180 degrees if offhand
@@ -109,28 +98,23 @@ oled_rotation_t oled_init_user(oled_rotation_t rotation) {
   return rotation;
 }
 
-#define L_BASE 0
-#define L_LOWER 2
-#define L_RAISE 4
-#define L_ADJUST 8
-
 void oled_render_layer_state(void) {
     oled_write_P(PSTR("Layer: "), false);
-    switch (layer_state) {
-        case L_BASE:
-            oled_write_ln_P(PSTR("Default"), false);
+    switch (get_highest_layer(layer_state)) {
+        case 0:
+            oled_write_ln_P(PSTR("boris"), false);
             break;
-        case L_LOWER:
-            oled_write_ln_P(PSTR("Lower"), false);
+        case 1:
+            oled_write_ln_P(PSTR("first"), false);
             break;
-        case L_RAISE:
-            oled_write_ln_P(PSTR("Raise"), false);
+        case 2:
+            oled_write_ln_P(PSTR("second"), false);
             break;
-        case L_ADJUST:
-        case L_ADJUST|L_LOWER:
-        case L_ADJUST|L_RAISE:
-        case L_ADJUST|L_LOWER|L_RAISE:
-            oled_write_ln_P(PSTR("Adjust"), false);
+        case 3:
+            oled_write_ln_P(PSTR("Tmux"), false);
+            break;
+        default:
+            oled_write_ln_P(PSTR("Unknown"), false);
             break;
     }
 }
@@ -193,15 +177,42 @@ bool oled_task_user(void) {
         oled_render_layer_state();
         oled_render_keylog();
     } else {
-        oled_render_logo();
+        oled_render_anim();
     }
     return false;
 }
 
+#endif // OLED_ENABLE
+
+// Layer state management - Use QMK's built-in tri-layer feature
+// Automatically activates Layer 3 when both Layer 1 and Layer 2 are held
+// This properly handles split keyboard timing issues
+layer_state_t layer_state_set_user(layer_state_t state) {
+    return update_tri_layer_state(state, 1, 2, 3);
+}
+
+// Process record user - MUST be outside OLED block to always work
 bool process_record_user(uint16_t keycode, keyrecord_t *record) {
   if (record->event.pressed) {
+    #ifdef OLED_ENABLE
     set_keylog(keycode, record);
+    #endif
+
+    // Handle tmux panel navigation macros
+    uint16_t arrow_key = 0;
+    switch (keycode) {
+      case TMUX_LEFT:  arrow_key = KC_LEFT; break;
+      case TMUX_DOWN:  arrow_key = KC_DOWN; break;
+      case TMUX_UP:    arrow_key = KC_UP; break;
+      case TMUX_RIGHT: arrow_key = KC_RIGHT; break;
+    }
+
+    if (arrow_key) {
+      tap_code16(C(KC_B));
+      wait_ms(10);
+      tap_code(arrow_key);
+      return false;
+    }
   }
   return true;
 }
-#endif // OLED_ENABLE
